@@ -1,0 +1,73 @@
+From: Antigravity <antigravity@google.com>
+Date: Sun, 29 Mar 2026 12:55:00 +0900
+Subject: [PATCH] i2c: busses: add simple i2c dummy driver for testing
+
+Upstream-Status: Inappropriate [sample]
+
+diff --git a/drivers/i2c/busses/Kconfig b/drivers/i2c/busses/Kconfig
+index 0e679cc50148..a5c51b7c7573 100644
+Upstream-Status: Inappropriate [sample]
+--- a/drivers/i2c/busses/Kconfig
++++ b/drivers/i2c/busses/Kconfig
+@@ -6,6 +6,12 @@
+ menu "I2C Hardware Bus support"
+ 	depends on HAS_IOMEM
+ 
++config I2C_DUMMY
++	tristate "Simple I2C Dummy Driver"
++	help
++	  Say Y here to include a simple I2C dummy driver for testing
++	  purposes.
++
+ comment "PC SMBus host controller drivers"
+ 	depends on PCI
+ 
+diff --git a/drivers/i2c/busses/Makefile b/drivers/i2c/busses/Makefile
+index ecc07c50f2a0..899ce19fc4ba 100644
+Upstream-Status: Inappropriate [sample]
+--- a/drivers/i2c/busses/Makefile
++++ b/drivers/i2c/busses/Makefile
+@@ -10,6 +10,7 @@ obj-$(CONFIG_I2C_SCMI)		+= i2c-scmi.o
+ obj-$(CONFIG_I2C_CCGX_UCSI)	+= i2c-ccgx-ucsi.o
+ 
+ # PC SMBus host controller drivers
++obj-$(CONFIG_I2C_DUMMY)+= i2c-dummy.o
+ obj-$(CONFIG_I2C_ALI1535)	+= i2c-ali1535.o
+ obj-$(CONFIG_I2C_ALI1563)	+= i2c-ali1563.o
+ obj-$(CONFIG_I2C_ALI15X3)	+= i2c-ali15x3.o
+diff --git a/drivers/i2c/busses/i2c-dummy.c b/drivers/i2c/busses/i2c-dummy.c
+new file mode 100644
+index 000000000000..b85ed19488f8
+Upstream-Status: Inappropriate [sample]
+--- /dev/null
++++ b/drivers/i2c/busses/i2c-dummy.c
+@@ -0,0 +1,29 @@
++// SPDX-License-Identifier: GPL-2.0-only
++#include <linux/module.h>
++#include <linux/kernel.h>
++#include <linux/init.h>
++#include <linux/i2c.h>
++
++static int __init i2c_dummy_init(void)
++{
++	pr_info("I2C Dummy Built-in Driver: Initializing...\n");
++	return 0;
++}
++
++static void __exit i2c_dummy_exit(void)
++{
++	pr_info("I2C Dummy Built-in Driver: Exiting...\n");
++}
++
++module_init(i2c_dummy_init);
++module_exit(i2c_dummy_exit);
++
++MODULE_AUTHOR("Antigravity");
++MODULE_DESCRIPTION("Simple I2C Dummy Driver for Built-in testing");
++MODULE_LICENSE("GPL v2");
++
++static const struct i2c_device_id i2c_dummy_id[] = {
++	{ "i2c-dummy", 0 },
++	{ }
++};
++MODULE_DEVICE_TABLE(i2c, i2c_dummy_id);
